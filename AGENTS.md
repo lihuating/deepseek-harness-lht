@@ -187,3 +187,7 @@ Docs accompany every code change: update affected README and JSDoc contracts tog
 ## Vendoring policy
 
 `vendor/` packages are pinned source copies (manifest with upstream SHAs in [vendor/README.md](vendor/README.md)). Update via the sync procedure there; re-apply or retire the logged local modifications; rerun `pnpm run test && pnpm run build`.
+
+## lhtdev branch maintenance (local)
+
+Syncing master into lhtdev and restoring the dsh web service follows the standard procedure in [LHT-READ.md](LHT-READ.md) (search "master → lhtdev 同步与 dsh-web 恢复流程"). This section and that guide are lhtdev-local; keep them when merging master.
