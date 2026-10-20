@@ -15,18 +15,9 @@ import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-l
  * parent's tool result verbatim. No model, no key.
  */
 
-const driver = fileURLToPath(new URL(
-  '../../../../snapshots/acp/escalation-approved/subagent/subagent-iflow/driver.ts',
-  import.meta.url,
-))
-const configPath = fileURLToPath(new URL(
-  '../../../../snapshots/acp/escalation-approved/subagent/subagent-iflow/iflow.patch.yml',
-  import.meta.url,
-))
-const fakeIflow = fileURLToPath(new URL(
-  '../../../../snapshots/acp/escalation-approved/subagent/subagent-iflow/fake-iflow.sh',
-  import.meta.url,
-))
+const driver = fileURLToPath(new URL('./fixtures/loader/driver.ts', import.meta.url))
+const configPath = fileURLToPath(new URL('./fixtures/loader/iflow.patch.yml', import.meta.url))
+const fakeIflow = fileURLToPath(new URL('./fixtures/loader/fake-iflow.sh', import.meta.url))
 const repoTsconfig = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 
 async function jsonlFiles(dir: string): Promise<string[]> {
@@ -60,13 +51,18 @@ describe('iFlow subagent delegation through the production profile', () => {
     })
     expect(stderr).not.toContain('UNHANDLED')
 
-    // The tool result carries the fake child's stdout answer verbatim.
-    const results = events.filter(event => event.type === 'tool/result')
-    expect(results).toHaveLength(1)
-    const resultText = results[0]!.data.message.content
+    // The mock model delegates once; the fake child's stdout answer arrives
+    // in the settlement notice the subagent runtime injects as a user message.
+    const toolCalls = events.filter(event => event.type === 'tool/call')
+    expect(toolCalls).toHaveLength(1)
+    const settlementText = events
+      .filter(event => event.type === 'user/message')
+      .map(event => event.data.content)
+      .flat()
       .filter((block): block is Extract<ContentBlock, { type: 'text' }> => block.type === 'text')
       .map(block => block.text)
-      .join('')
-    expect(resultText.trim()).toBe('fake iflow answer')
+      .join('\n')
+    expect(settlementText).toContain('Its closing message:')
+    expect(settlementText).toContain('fake iflow answer')
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 })

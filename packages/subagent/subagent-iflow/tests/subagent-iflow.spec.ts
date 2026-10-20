@@ -8,6 +8,8 @@ import SubagentRuntime from '@deepseek-ai/dsh-subagent'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import { spawnSubprocess } from '@deepseek-ai/dsh-subprocess-local/src/spawn.ts'
+import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
+import { externalTestParent, startExternalActivation } from '../../subagent/tests/external-activation-helpers.ts'
 import * as iflow from '../src/index.ts'
 import { startIflowRun, toPromptText, truncateDiagnostic, type IflowRunSpec } from '../src/run.ts'
 
@@ -248,6 +250,7 @@ describe('startIflowRun', () => {
 describe('plugin registration', () => {
   it('registers the provider with defaults and no start capabilities', async () => {
     const ctx = new Context()
+    await mountWorkingDirectoryFixture(ctx)
     await ctx.plugin(SubagentRuntime)
     await ctx.plugin(LocalSubprocessRuntime)
     await ctx.plugin(iflow, {})
@@ -279,10 +282,11 @@ describe('plugin registration', () => {
     const fake = fakeIflow()
     try {
       const ctx = new Context()
+      await mountWorkingDirectoryFixture(ctx)
       await ctx.plugin(SubagentRuntime)
       await ctx.plugin(LocalSubprocessRuntime)
       await ctx.plugin(iflow, { command: fake.script, env: fakeEnv('answer') })
-      const run = await ctx.subagents.start('iflow', { ...request('task'), signal: new AbortController().signal })
+      const run = await startExternalActivation(ctx, 'iflow', request('task'))
       const result = await run.result
       await run.dispose()
       expect(result.stopReason).toBe('completed')
@@ -294,11 +298,12 @@ describe('plugin registration', () => {
 
   it('rejects a delegation from a parent session without a cwd', async () => {
     const ctx = new Context()
+    await mountWorkingDirectoryFixture(ctx)
     await ctx.plugin(SubagentRuntime)
     await ctx.plugin(LocalSubprocessRuntime)
     await ctx.plugin(iflow, {})
-    const parent = { id: 'parent', session: { header: {} } } as unknown as Agent
-    await expect(ctx.subagents.start('iflow', {
+    const parent = await externalTestParent(ctx)
+    await expect(startExternalActivation(ctx, 'iflow', {
       prompt: [{ type: 'text', text: 'task' }],
       parent,
       signal: new AbortController().signal,
