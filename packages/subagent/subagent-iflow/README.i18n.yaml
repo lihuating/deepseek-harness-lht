@@ -1,6 +1,64 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subagent/subagent-iflow/README.md
-README.md: 09f22c66fe25d601da03d82130f6beb20ef3a8b6
-README.zh.md: 1e282828b6eb7a7fa324a4aa0e174804287e1767
+/:
+  en: 70d3ba6b0afb7e59
+  zh: de929b4fd1402594
+/deepseek-ai-dsh-subagent-iflow:
+  en: c1987f25375a9458
+  zh: 9ab79b7b980c61bb
+/deepseek-ai-dsh-subagent-iflow/summary:
+  en: 8823b50e86ec9847
+  zh: 8f8c93cd748701d1
+/deepseek-ai-dsh-subagent-iflow/table-of-contents:
+  en: 5e98dcf5363d811d
+  zh: 4a9f34cb3c25af03
+/deepseek-ai-dsh-subagent-iflow/start-and-ownership:
+  en: 96e92afbb9f66d47
+  zh: 21073df53e82ed32
+/deepseek-ai-dsh-subagent-iflow/capabilities-and-context:
+  en: b77bf70ede8cdfcb
+  zh: 8299551251bb8a7a
+/deepseek-ai-dsh-subagent-iflow/configuration:
+  en: 71c832b40c0ae448
+  zh: 711f5ef914a41822
+/deepseek-ai-dsh-subagent-iflow/parallel-dispatch-alongside-another-provider:
+  en: 7246ff721d1773d5
+  zh: 407eca2623fc22d1
+/deepseek-ai-dsh-subagent-iflow/process-boundary:
+  en: 72a6cbdba57a4216
+  zh: 0e8a26809b103eda
+/deepseek-ai-dsh-subagent-iflow/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-subagent-iflow/model-experience/child-agent-request:
+  en: 05e6180f1498fdf9
+  zh: 2170c2f81111c6fb
+/deepseek-ai-dsh-subagent-iflow/model-experience/child-agent-request/what-the-model-sees:
+  en: d52bfa5db56f769a
+  zh: 999311ea21612a62
+/deepseek-ai-dsh-subagent-iflow/model-experience/child-agent-request/token-effect:
+  en: c0b78d334d5d0a9c
+  zh: 6c0fd57a2f284c77
+/deepseek-ai-dsh-subagent-iflow/model-experience/child-agent-request/kv-cache-effect:
+  en: 7038e8660e7221c6
+  zh: 6974856727779b2b
+/deepseek-ai-dsh-subagent-iflow/model-experience/parent-tool-result-indirectly:
+  en: 75d061c2151624a7
+  zh: 4277fa3ae7b0ca1f
+/deepseek-ai-dsh-subagent-iflow/model-experience/parent-tool-result-indirectly/what-the-model-sees:
+  en: a12279f9adff473b
+  zh: c1263cdcaefeffd9
+/deepseek-ai-dsh-subagent-iflow/model-experience/parent-tool-result-indirectly/token-effect:
+  en: 600ac97cdd163650
+  zh: 37aaeceb03865856
+/deepseek-ai-dsh-subagent-iflow/model-experience/parent-tool-result-indirectly/kv-cache-effect:
+  en: f5d5f97a153f7c70
+  zh: d28c6a01f9e88d7a
+/deepseek-ai-dsh-subagent-iflow/known-limitations-and-deferred-work:
+  en: 245bc158312f4ddc
+  zh: d0562404e8c6d29a
+/deepseek-ai-dsh-subagent-iflow/known-limitations-and-deferred-work/dev-note:
+  en: f829c80b360538cc
+  zh: 7f1ff71df12252df

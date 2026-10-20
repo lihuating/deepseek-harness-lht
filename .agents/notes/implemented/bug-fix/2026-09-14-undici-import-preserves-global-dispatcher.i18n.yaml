@@ -1,6 +1,22 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for 2026-09-14-undici-import-preserves-global-dispatcher.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-14-undici-import-preserves-global-dispatcher.md
-2026-09-14-undici-import-preserves-global-dispatcher.md: a4761bd17a1b2b56663176d393c7e9befa27775c
-2026-09-14-undici-import-preserves-global-dispatcher.zh.md: c9a168fda6040f95568c71db36c41459168efbcb
+/agent-note-undici-imports-preserve-the-process-global-dispatcher:
+  en: 46a73c0f9410cd75
+  zh: 71309dee7081a9d0
+/agent-note-undici-imports-preserve-the-process-global-dispatcher/problem:
+  en: d68845d2ab0c5c21
+  zh: dc030dd05a9f7640
+/agent-note-undici-imports-preserve-the-process-global-dispatcher/decision:
+  en: 47c4880632c9c139
+  zh: 6943037f7136d72b
+/agent-note-undici-imports-preserve-the-process-global-dispatcher/alternatives-considered:
+  en: 477ca9a0f69bbe38
+  zh: f12d56a1bd8f7595
+/agent-note-undici-imports-preserve-the-process-global-dispatcher/testing:
+  en: caeefe324e7cf7b3
+  zh: 12a2b41b9b471c29
+/agent-note-undici-imports-preserve-the-process-global-dispatcher/consequences:
+  en: 74046993e27044a2
+  zh: e169d3e5c8e09cc4

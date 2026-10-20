@@ -1,8 +1,28 @@
+---
+description: "The one-shot iFlow CLI subagent backend for users and maintainers choosing a delegation provider, configuring the child iFlow command, or debugging out-of-process child runs."
+kind: "package-reference"
+---
+
 # @deepseek-ai/dsh-subagent-iflow
 
 English | [中文](README.zh.md)
 
-This package registers an iFlow CLI subagent provider whose default name is `iflow`. Each accepted run spawns a fresh `iflow -p` process in the delegating Session's workspace, submits one self-contained text task, and returns either the final answer text (iFlow prints it on stdout) or a separate failure diagnostic through the shared [`dsh-subagent`](../subagent/README.md) result contract.
+## Summary
+
+Use this package to delegate a one-shot task to an external iFlow CLI session when the child must keep its own runtime, model, tools, and `~/.iflow` account state. Each run spawns a fresh `iflow -p` process in the parent workspace, accepts one self-contained text task, and returns the child's final answer or a failure diagnostic; no parent conversation crosses the process boundary. Choose it when an iFlow-native account and environment matter more than parent-continuation or shared capabilities.
+
+## Table of Contents
+
+- [Start and ownership](#start-and-ownership)
+- [Capabilities and context](#capabilities-and-context)
+- [Configuration](#configuration)
+- [Parallel dispatch alongside another provider](#parallel-dispatch-alongside-another-provider)
+- [Process boundary](#process-boundary)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
+
+-----
 
 ## Start and ownership
 
@@ -14,7 +34,7 @@ The child runs `iflow -p <task> --max-turns <n> [args…]` with the resolved cwd
 
 ## Capabilities and context
 
-iFlow advertises no start-time capabilities because this process cannot enforce the remote child's depth, tool filter, persona, or structured-output runtime. It also reports `inheritsParentContext: false`: the child starts fresh, and the only parent-derived input is the workspace cwd described above — no conversation context crosses the process boundary. iFlow's own session history and account state live under the host user's `~/.iflow`, which the child reads and writes exactly like a manual invocation.
+iFlow advertises no start-time capabilities because this process cannot enforce the remote child's depth, structured output, or agent-preset runtime. It also reports `inheritsParentContext: false`: the child starts fresh, and the only parent-derived input is the workspace cwd described above — no conversation context crosses the process boundary. iFlow's own session history and account state live under the host user's `~/.iflow`, which the child reads and writes exactly like a manual invocation.
 
 ## Configuration
 
@@ -41,7 +61,7 @@ iFlow advertises no start-time capabilities because this process cannot enforce 
 
 ## Parallel dispatch alongside another provider
 
-The iFlow provider is one `ctx.subagents` entry among many, so the ordinary multi-tool pattern applies: mount one [`dsh-tool-subagent`](../tool-subagent/README.md) row per provider (a distinct `toolName` each, e.g. `subagent_claude` and `subagent_iflow`) with `backgroundMode: one-shot`, and the model starts both delegations in one assistant message with `run_in_background: true`, then collects both results. Both children run concurrently in their own processes.
+The iFlow provider is one `ctx.subagents` entry among many, so the ordinary multi-tool pattern applies: mount one [`dsh-tool-subagent`](../tool-subagent/README.md) row per provider (a distinct `toolName` each, e.g. `subagent_claude` and `subagent_iflow`), and the model starts both delegations in one assistant message, then collects both settlement notices. Both children run concurrently in their own processes; each tool call returns the child id immediately and the child's closing message arrives as a later `subagent-settled` notice.
 
 ## Process boundary
 
@@ -55,7 +75,7 @@ The package has no default export. Cordis loader unwrapping would otherwise hide
 
 #### What the model sees
 
-The remote child receives the standalone task text through `-p` plus its own `~/.iflow` configuration, model selection, and tools. It receives no parent conversation. This provider advertises no optional start-time capabilities, so the local service rejects requests for persona, tool filtering, depth enforcement, or structured output instead of silently omitting them.
+The remote child receives the standalone task text through `-p` plus its own `~/.iflow` configuration, model selection, and tools. It receives no parent conversation. This provider advertises no optional start-time capabilities, so the local service rejects requests for agent-preset selection, depth enforcement, or structured output instead of silently omitting them.
 
 #### Token effect
 
@@ -69,7 +89,7 @@ Independent of the parent request cache. Each iFlow child runs in a fresh proces
 
 #### What the model sees
 
-Through `dsh-tool-subagent`, the parent receives only the child's final stdout text or that consumer's exact stop-reason error, not intermediate messages or tool traffic. A request already cancelled before publication becomes exactly `Error: subagent request was aborted before the iflow child started`; other start failures pass through as `Error: <message>`.
+Through `dsh-tool-subagent`, the parent receives the child id immediately, then the child's final stdout text in the settlement notice it injects as a user message — never intermediate messages or tool traffic. A request already cancelled before publication becomes exactly `Error: subagent request was aborted before the iflow child started`; other start failures pass through as `Error: <message>`.
 
 #### Token effect
 
@@ -83,6 +103,11 @@ Append-only; newly visible content follows the reusable request prefix and does 
 
 - **A fresh process per run** — persistent-process pooling is a future optimization.
 - **Local iFlow only** — the resolved cwd is a local path handed to a local `iflow` binary; remote or containerized iFlow is out of scope.
-- **No optional start-time capabilities** — this provider cannot apply the local harness's `outputSchema`, depth cap, tool filter, or persona inside the child CLI, so it advertises none and the service rejects requests that require them.
+- **No optional start-time capabilities** — this provider cannot apply the local harness's `outputSchema`, depth cap, or `agentPreset` inside the child CLI, so it advertises none and the service rejects requests that require them.
 - **stdout is the whole answer channel** — a run that streams part of its answer to stdout and completes with a non-zero exit returns that partial text with an `error` stop reason; the diagnostic carries the stderr tail.
 - **Timeouts are provider-owned** — `timeoutSeconds` terminates the child process; iFlow itself is not told the bound (pass `--timeout` via `args` to bound iFlow internally too).
+
+### Dev Note
+
+This Dev Note is working context for maintainers: open questions and undecided directions. It is explicitly non-authoritative — shipped behavior and limits live in the sections above and in the package code. Process pooling, structured-output plumbing into the child, and a remote/containerized iFlow backend are the known deferred directions.
+
