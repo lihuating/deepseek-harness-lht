@@ -236,7 +236,6 @@ export async function startIflowRun(request: SubagentStartRequest, spec: IflowRu
   let disposal: Promise<void> | undefined
   return {
     id,
-    localAgent: undefined,
     result,
     dispose(): Promise<void> {
       if (disposal !== undefined) return disposal

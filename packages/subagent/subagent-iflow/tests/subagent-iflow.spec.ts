@@ -233,11 +233,10 @@ describe('startIflowRun', () => {
     await expect(startIflowRun(request('task', controller.signal), baseSpec())).rejects.toThrow(/aborted before/)
   })
 
-  it('publishes a parent-scoped run id with no local agent', async () => {
+  it('publishes a parent-scoped run id', async () => {
     const fake = fakeIflow()
     try {
       const run = await startIflowRun(request('task'), baseSpec({ command: fake.script, env: fakeEnv('answer') }))
-      expect(run.localAgent).toBeUndefined()
       expect(String(run.id)).toMatch(/^[0-9a-f-]{36}$/)
       await run.dispose()
     } finally {
@@ -254,7 +253,7 @@ describe('plugin registration', () => {
     await ctx.plugin(iflow, {})
     const provider = ctx.subagents.getProvider('iflow')
     expect(provider?.name).toBe('iflow')
-    expect(provider?.capabilities).toEqual({ agentOptions: false, outputSchema: false, depthLimit: false, toolFilter: false, persona: false })
+    expect(provider?.capabilities).toEqual({ agentOptions: false, agentPreset: false, outputSchema: false, depthLimit: false })
     expect(provider?.inheritsParentContext).toBe(false)
     expect(ctx.subagents.list()).toEqual(['iflow'])
   })

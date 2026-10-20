@@ -154,11 +154,11 @@ function resolveCwd(configured: string | undefined, request: SubagentStartReques
 
 /**
  * The iFlow provider. Advertises NO start-time capabilities: an out-of-process
- * CLI child cannot honor `outputSchema`/`maxDepth`/`toolFilter` (the service
- * rejects a request needing any of them before `start` runs).
+ * CLI child cannot honor `outputSchema`/`maxDepth`/`agentPreset`/`agentOptions`
+ * (the service rejects a request needing any of them before `start` runs).
  */
 class IflowProvider implements SubagentProvider {
-  readonly capabilities: SubagentCapabilities = { agentOptions: false, outputSchema: false, depthLimit: false, toolFilter: false, persona: false }
+  readonly capabilities: SubagentCapabilities = { agentOptions: false, agentPreset: false, outputSchema: false, depthLimit: false }
   // Context contract: an out-of-process iFlow child starts fresh — no parent conversation crosses the process boundary.
   readonly inheritsParentContext = false
 
