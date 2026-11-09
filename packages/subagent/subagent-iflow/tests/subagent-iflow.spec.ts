@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import SubagentRuntime from '@deepseek-ai/dsh-subagent'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import { spawnSubprocess } from '@deepseek-ai/dsh-subprocess-local/src/spawn.ts'
@@ -251,14 +252,17 @@ describe('plugin registration', () => {
   it('registers the provider with defaults and no start capabilities', async () => {
     const ctx = new Context()
     await mountWorkingDirectoryFixture(ctx)
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SubagentRuntime)
     await ctx.plugin(LocalSubprocessRuntime)
+    const added: string[] = []
+    ctx.on('subagent/provider-added', provider => void added.push(provider.name))
     await ctx.plugin(iflow, {})
     const provider = ctx.subagents.getProvider('iflow')
     expect(provider?.name).toBe('iflow')
     expect(provider?.capabilities).toEqual({ agentOptions: false, agentPreset: false, outputSchema: false, depthLimit: false })
     expect(provider?.inheritsParentContext).toBe(false)
-    expect(ctx.subagents.list()).toEqual(['iflow'])
+    expect(added).toEqual(['iflow'])
   })
 
   it('honors config defaults and a renamed provider', () => {
@@ -283,6 +287,7 @@ describe('plugin registration', () => {
     try {
       const ctx = new Context()
       await mountWorkingDirectoryFixture(ctx)
+      await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SubagentRuntime)
       await ctx.plugin(LocalSubprocessRuntime)
       await ctx.plugin(iflow, { command: fake.script, env: fakeEnv('answer') })
@@ -299,6 +304,7 @@ describe('plugin registration', () => {
   it('rejects a delegation from a parent session without a cwd', async () => {
     const ctx = new Context()
     await mountWorkingDirectoryFixture(ctx)
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SubagentRuntime)
     await ctx.plugin(LocalSubprocessRuntime)
     await ctx.plugin(iflow, {})
