@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { importUndici } from '../src/network.ts'
+import { importUndici } from '../src/undici.ts'
 
 const SLOT = Symbol.for('undici.globalDispatcher.1')
 const slots = globalThis as unknown as Record<symbol, unknown>
