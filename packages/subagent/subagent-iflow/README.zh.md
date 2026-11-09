@@ -24,6 +24,8 @@ kind: "package-reference"
 
 -----
 
+<a id="start-and-ownership"></a>
+
 ## 启动与所有权
 
 `start(request)` 只接受非空的文本块序列，从父会话（或配置的 `cwd` 覆盖项）推导子进程工作目录，并在子进程服务成功派生子进程后立即发布运行句柄。子进程是一次性的 CLI 调用而非协议服务器，因此没有需要等待的启动握手：`result` 在进程退出时结算。
@@ -32,9 +34,13 @@ kind: "package-reference"
 
 `dispose()` 是幂等的：移除信号监听、请求取消，然后执行子进程服务的进程树终止（SIGTERM、spawn 宽限期、SIGKILL——Windows 直接强制终止）并等待整棵树退出。spawn 级基础设施故障（ENOENT、EACCES）会拒绝 `result`——这是本后端唯一会拒绝的情形；所有子进程级故障都以 stop reason 结算。每次运行都使用全新进程；未实现进程池。
 
+<a id="capabilities-and-context"></a>
+
 ## 能力与上下文
 
 iFlow 不声明任何启动时能力，因为本进程无法强制执行远端子进程的深度、结构化输出或代理预设运行时。同时它报告 `inheritsParentContext: false`：子进程全新启动，唯一来自父进程的输入是上述工作目录——对话上下文不会跨进程边界传递。iFlow 自身的会话历史和账户状态位于宿主用户的 `~/.iflow` 下，子进程像手动调用一样读写该目录。
+
+<a id="configuration"></a>
 
 ## 配置
 
@@ -59,15 +65,21 @@ iFlow 不声明任何启动时能力，因为本进程无法强制执行远端�
     timeoutSeconds: 900
 ```
 
+<a id="parallel-dispatch-alongside-another-provider"></a>
+
 ## 与其他提供方并行分发
 
 iFlow 提供方只是 `ctx.subagents` 中的一项，因此使用常见的多工具模式：为每个提供方挂载一行 [`dsh-tool-subagent`](../tool-subagent/README.zh.md)（各用不同的 `toolName`，例如 `subagent_claude` 与 `subagent_iflow`），模型在同一条消息中同时发起两个委托，然后收集两条结算通知。两个子进程各自独立并发运行；每次工具调用立即返回子 id，子进程的结束消息随后以 `subagent-settled` 通知的形式到达。
+
+<a id="process-boundary"></a>
 
 ## 进程边界
 
 子进程通过 [`dsh-subprocess`](../../subprocess/subprocess/README.zh.md) 服务派生：共享擦除会移除凭据形态的宿主环境变量和宿主的 `DSH_*` 名称，然后显式 `config.env` 值叠加在其后。宿主的 `HOME`（以及其中的 `~/.iflow`）不受影响，因此手动配置的 iFlow 认证对子进程仍然有效。stdout 以 1 MiB 内存尾部 + 8 MiB spill 文件收集；stderr 以 16 KiB 尾部收集；失败诊断按 4096 字节 UTF-8 上限截断。
 
 本包没有默认导出。否则 Cordis loader 解包会隐藏具名 `inject` 元数据；参见 [postmortem 0001](../../../docs/postmortem/0001-acp-default-export-drops-inject.zh.md)。
+
+<a id="model-experience"></a>
 
 ## 模型体验
 
@@ -99,6 +111,8 @@ iFlow 提供方只是 `ctx.subagents` 中的一项，因此使用常见的多工
 
 仅追加；新可见内容跟随可复用的请求前缀，不会使已有 KV 缓存条目失效。
 
+<a id="known-limitations-and-deferred-work"></a>
+
 ## 已知限制与后续工作
 
 - **每次运行使用全新进程** —— 持久进程池是未来优化。
@@ -106,6 +120,8 @@ iFlow 提供方只是 `ctx.subagents` 中的一项，因此使用常见的多工
 - **无可选启动时能力** —— 本提供方无法在子 CLI 内部应用本地 harness 的 `outputSchema`、深度上限或代理预设，因此不声明任何能力，服务会拒绝需要它们的请求。
 - **stdout 是唯一的答案通道** —— 若运行把部分答案输出到 stdout 后以非零码退出，则返回该部分文本并标记 `error`；诊断携带 stderr 尾部。
 - **超时由提供方持有** —— `timeoutSeconds` 会终止子进程；iFlow 自身不会被告知该上限（如需在 iFlow 内部限时，可通过 `args` 传入 `--timeout`）。
+
+<a id="dev-note"></a>
 
 ### 开发备注
 

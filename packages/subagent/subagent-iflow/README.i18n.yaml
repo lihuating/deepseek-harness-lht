@@ -13,22 +13,22 @@
   zh: 8f8c93cd748701d1
 /deepseek-ai-dsh-subagent-iflow/table-of-contents:
   en: 5e98dcf5363d811d
-  zh: 4a9f34cb3c25af03
+  zh: c35ad83782100da1
 /deepseek-ai-dsh-subagent-iflow/start-and-ownership:
   en: 96e92afbb9f66d47
-  zh: 21073df53e82ed32
+  zh: ca35fa6e54ec5100
 /deepseek-ai-dsh-subagent-iflow/capabilities-and-context:
   en: b77bf70ede8cdfcb
-  zh: 8299551251bb8a7a
+  zh: a307df7ec0457a19
 /deepseek-ai-dsh-subagent-iflow/configuration:
   en: 71c832b40c0ae448
-  zh: 711f5ef914a41822
+  zh: 2c5468d52e091f65
 /deepseek-ai-dsh-subagent-iflow/parallel-dispatch-alongside-another-provider:
   en: 7246ff721d1773d5
-  zh: 407eca2623fc22d1
+  zh: 2a4db794e72f77af
 /deepseek-ai-dsh-subagent-iflow/process-boundary:
   en: 72a6cbdba57a4216
-  zh: 0e8a26809b103eda
+  zh: fc047ee935163f06
 /deepseek-ai-dsh-subagent-iflow/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -55,10 +55,10 @@
   zh: 37aaeceb03865856
 /deepseek-ai-dsh-subagent-iflow/model-experience/parent-tool-result-indirectly/kv-cache-effect:
   en: f5d5f97a153f7c70
-  zh: d28c6a01f9e88d7a
+  zh: bbb47937ea7fba31
 /deepseek-ai-dsh-subagent-iflow/known-limitations-and-deferred-work:
   en: 245bc158312f4ddc
-  zh: d0562404e8c6d29a
+  zh: 984f19e8815fdb29
 /deepseek-ai-dsh-subagent-iflow/known-limitations-and-deferred-work/dev-note:
   en: f829c80b360538cc
   zh: 7f1ff71df12252df
